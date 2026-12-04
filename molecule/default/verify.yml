@@ -12,7 +12,7 @@
         - "{{ ansible_facts['fqdn'] }}"
         - name: my_ca.example.com
           subject_alt_name:
-            - "IP:{{ ansible_host }}"
+            - "IP:127.0.0.1"
             - "DNS:my_ca.example.com"
           passphrase: WoNtT3L1
           cipher: aes256
@@ -30,3 +30,12 @@
       register: ca_check_key
       failed_when:
         - not ca_check_key.stat.exists
+
+    - name: Read the subject alternative names of the certificate
+      ansible.builtin.command:
+        cmd: openssl x509 -in /ca/example.com/certs/my_ca.example.com.crt -noout -ext subjectAltName
+      register: ca_verify_san
+      changed_when:
+        - false
+      failed_when:
+        - "'DNS:my_ca.example.com' not in ca_verify_san.stdout"
